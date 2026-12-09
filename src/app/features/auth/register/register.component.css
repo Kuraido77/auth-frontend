@@ -10,7 +10,7 @@
 .auth-card {
   width: 100%;
   max-width: 420px;
-  background: #161822;
+  background: #14151a;
   border-radius: 14px;
   padding: 36px 32px;
   color: #ffffff;
@@ -40,14 +40,18 @@ h1 {
 }
 
 .success-box {
-  background: rgba(16, 185, 129, 0.14);
-  border-left: 4px solid #10b981;
+  background: #0d2b1f;
+  border: 1px solid #15573c;
   color: #6ee7b7;
-  padding: 14px;
-  border-radius: 6px;
-  margin-bottom: 18px;
+  padding: 16px;
+  border-radius: 8px;
+  margin-bottom: 12px;
   font-size: 0.9rem;
   line-height: 1.5;
+}
+
+.success-box > p {
+  margin: 0;
 }
 
 .simulated-email-card {
@@ -55,7 +59,7 @@ h1 {
   border: 1px solid #2a2e3f;
   border-radius: 8px;
   padding: 14px;
-  margin: 12px 0;
+  margin: 14px 0;
 }
 
 .simulated-title {
@@ -72,7 +76,7 @@ h1 {
   background: #637bf7;
   color: #ffffff;
   font-weight: 600;
-  padding: 10px 14px;
+  padding: 11px 14px;
   border-radius: 6px;
   text-decoration: none;
   box-sizing: border-box;
@@ -84,7 +88,7 @@ h1 {
 
 .login-link {
   display: inline-block;
-  margin-top: 6px;
+  margin-top: 4px;
   color: #637bf7;
   font-weight: 600;
   text-decoration: none;
@@ -105,8 +109,8 @@ label {
 input {
   width: 100%;
   padding: 11px 13px;
-  background: #1e2130;
-  border: 1px solid #2e3348;
+  background: #23252e;
+  border: 1px solid #383b47;
   border-radius: 8px;
   color: #ffffff;
   font-size: 0.95rem;
@@ -118,9 +122,13 @@ input:focus {
   border-color: #637bf7;
 }
 
+input.input-error {
+  border-color: #ef4444;
+}
+
 .field-error {
   display: block;
-  color: #fca5a5;
+  color: #ef4444;
   margin-top: 5px;
   font-size: 0.8rem;
 }

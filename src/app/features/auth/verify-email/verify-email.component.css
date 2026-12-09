@@ -1,0 +1,76 @@
+.verify-container {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: linear-gradient(135deg, #5b73e8 0%, #6c5ce7 100%);
+}
+
+.verify-card {
+  width: 100%;
+  max-width: 420px;
+  background: #14151a;
+  border-radius: 14px;
+  padding: 44px 36px;
+  text-align: center;
+  color: #ffffff;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+}
+
+.check-circle {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 20px auto;
+  border-radius: 50%;
+  background: #0f3d28;
+  color: #34d399;
+  font-size: 1.5rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.error-circle {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 20px auto;
+  border-radius: 50%;
+  background: rgba(239, 68, 68, 0.18);
+  color: #f87171;
+  font-size: 1.5rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+h1 {
+  margin: 0 0 12px 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.verify-text {
+  margin: 0 0 28px 0;
+  color: #a0a8b8;
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+.login-btn {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  background: #637bf7;
+  color: #ffffff;
+  font-weight: 600;
+  border-radius: 8px;
+  text-decoration: none;
+  box-sizing: border-box;
+}
+
+.login-btn:hover {
+  background: #526ae6;
+}

@@ -7,7 +7,7 @@ import {
   AbstractControl,
   ValidationErrors,
 } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 
 @Component({
@@ -20,7 +20,6 @@ import { AuthService } from '../../../core/services/auth.service';
 export class RegisterComponent {
   private fb = inject(FormBuilder);
   private authService = inject(AuthService);
-  private router = inject(Router);
 
   loading = signal(false);
   errorMessage = signal<string | null>(null);
@@ -31,6 +30,7 @@ export class RegisterComponent {
     {
       name: ['', [Validators.required, Validators.minLength(2)]],
       email: ['', [Validators.required, Validators.email]],
+      age: [''],
       password: ['', [Validators.required, Validators.minLength(8)]],
       confirmPassword: ['', [Validators.required]],
     },
@@ -56,9 +56,13 @@ export class RegisterComponent {
     this.successMessage.set(null);
     this.verificationUrl.set(null);
 
-    const { name, email, password } = this.registerForm.getRawValue();
+    const { name, email, age, password } = this.registerForm.getRawValue();
+    const payload: any = { name, email, password };
+    if (age !== '' && age !== null) {
+      payload.age = Number(age);
+    }
 
-    this.authService.register({ name, email, password }).subscribe({
+    this.authService.register(payload).subscribe({
       next: (res: any) => {
         this.loading.set(false);
         this.successMessage.set(

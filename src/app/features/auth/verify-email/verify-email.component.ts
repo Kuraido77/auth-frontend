@@ -1,46 +1,51 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { AuthService } from '../../../core/services/auth.service';
-
+import { HttpClient } from '@angular/common/http';
+import { environment } from '../../../../environments/environment';
 
 @Component({
-   selector: 'app-verify-email',
-   standalone: true,
-   imports: [CommonModule, RouterLink],
-   templateUrl: './verify-email.component.html'
+  selector: 'app-verify-email',
+  standalone: true,
+  imports: [CommonModule, RouterLink],
+  templateUrl: './verify-email.component.html',
+  styleUrl: './verify-email.component.css',
 })
 export class VerifyEmailComponent implements OnInit {
-   private route = inject(ActivatedRoute);
-   private authService = inject(AuthService);
+  private route = inject(ActivatedRoute);
+  private http = inject(HttpClient);
 
+  status = signal<'verifying' | 'success' | 'error'>('verifying');
+  message = signal('Verifying your email address...');
 
-   status = signal<'loading' | 'success' | 'error'>('loading');
-   message = signal<string>('');
+  ngOnInit(): void {
+    const token = this.route.snapshot.queryParamMap.get('token');
+    if (!token) {
+      this.status.set('error');
+      this.message.set('Missing verification token.');
+      return;
+    }
 
-
-   ngOnInit(): void {
-       const token = this.route.snapshot.queryParams['token'];
-
-
-       if (!token) {
-           this.status.set('error');
-           this.message.set('Invalid verification link');
-           return;
-       }
-
-
-       this.authService.verifyEmail(token).subscribe({
-           next: (response) => {
-               this.status.set('success');
-               this.message.set(response.message);
-           },
-           error: (error) => {
-               this.status.set('error');
-               this.message.set(
-                   error.error?.error?.message || 'Verification failed'
-               );
-           }
-       });
-   }
+    this.http
+      .get<any>(`${environment.apiUrl}/auth/verify-email`, {
+        params: { token },
+      })
+      .subscribe({
+        next: (res) => {
+          this.status.set('success');
+          this.message.set(
+            res?.message ||
+              'Your email has been verified! You can now sign in to your account.'
+          );
+        },
+        error: (err) => {
+          this.status.set('error');
+          this.message.set(
+            err?.error?.message ||
+              err?.message ||
+              'Invalid or expired verification link.'
+          );
+        },
+      });
+  }
 }

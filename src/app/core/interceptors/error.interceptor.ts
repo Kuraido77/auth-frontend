@@ -4,11 +4,9 @@ import { catchError, throwError } from 'rxjs';
 import { AuthService } from '../services/auth.service';
 import { Router } from '@angular/router';
 
-
 export const errorInterceptor: HttpInterceptorFn = (req, next) => {
    const authService = inject(AuthService);
    const router = inject(Router);
-
 
    return next(req).pipe(
        catchError((error: HttpErrorResponse) => {
@@ -19,13 +17,22 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
                });
            }
 
-
            if (error.status === 403) {
                console.error('Access denied:', error.error?.error?.message);
            }
 
+           const cleanMessage =
+               error.error?.error?.message ||
+               error.error?.message ||
+               (error.status === 0
+                   ? 'Unable to connect to server. Please try again.'
+                   : error.message);
 
-           return throwError(() => error);
+           return throwError(() => ({
+               ...error,
+               message: cleanMessage,
+               error: error.error,
+           }));
        })
    );
 };
