@@ -1,0 +1,161 @@
+.auth-container {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: linear-gradient(135deg, #5b73e8 0%, #6c5ce7 100%);
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 420px;
+  background: #161822;
+  border-radius: 14px;
+  padding: 36px 32px;
+  color: #ffffff;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+}
+
+h1 {
+  margin: 0 0 6px 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+
+.subtitle {
+  margin: 0 0 24px 0;
+  color: #94a3b8;
+  font-size: 0.95rem;
+}
+
+.error-box {
+  background: rgba(239, 68, 68, 0.14);
+  border-left: 4px solid #ef4444;
+  color: #fca5a5;
+  padding: 12px 14px;
+  border-radius: 6px;
+  margin-bottom: 18px;
+  font-size: 0.9rem;
+}
+
+.success-box {
+  background: rgba(16, 185, 129, 0.14);
+  border-left: 4px solid #10b981;
+  color: #6ee7b7;
+  padding: 14px;
+  border-radius: 6px;
+  margin-bottom: 18px;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.simulated-email-card {
+  background: #14161f;
+  border: 1px solid #2a2e3f;
+  border-radius: 8px;
+  padding: 14px;
+  margin: 12px 0;
+}
+
+.simulated-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #e2e8f0;
+  margin: 0 0 10px 0;
+}
+
+.verify-btn {
+  display: block;
+  width: 100%;
+  text-align: center;
+  background: #637bf7;
+  color: #ffffff;
+  font-weight: 600;
+  padding: 10px 14px;
+  border-radius: 6px;
+  text-decoration: none;
+  box-sizing: border-box;
+}
+
+.verify-btn:hover {
+  background: #526ae6;
+}
+
+.login-link {
+  display: inline-block;
+  margin-top: 6px;
+  color: #637bf7;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.form-group {
+  margin-bottom: 16px;
+}
+
+label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #e2e8f0;
+}
+
+input {
+  width: 100%;
+  padding: 11px 13px;
+  background: #1e2130;
+  border: 1px solid #2e3348;
+  border-radius: 8px;
+  color: #ffffff;
+  font-size: 0.95rem;
+  box-sizing: border-box;
+}
+
+input:focus {
+  outline: none;
+  border-color: #637bf7;
+}
+
+.field-error {
+  display: block;
+  color: #fca5a5;
+  margin-top: 5px;
+  font-size: 0.8rem;
+}
+
+.submit-btn {
+  width: 100%;
+  padding: 12px;
+  margin-top: 8px;
+  background: #637bf7;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.submit-btn:hover:not(:disabled) {
+  background: #526ae6;
+}
+
+.submit-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.footer-text {
+  text-align: center;
+  margin: 20px 0 0 0;
+  color: #94a3b8;
+  font-size: 0.9rem;
+}
+
+.footer-text a {
+  color: #637bf7;
+  font-weight: 600;
+  text-decoration: none;
+}

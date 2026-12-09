@@ -1,71 +1,81 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
+import {
+  ReactiveFormsModule,
+  FormBuilder,
+  Validators,
+  AbstractControl,
+  ValidationErrors,
+} from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 
 @Component({
-   selector: 'app-register',
-   standalone: true,
-   imports: [CommonModule, ReactiveFormsModule, RouterLink],
-   templateUrl: './register.component.html',
-   styleUrl: './register.component.css'
+  selector: 'app-register',
+  standalone: true,
+  imports: [CommonModule, ReactiveFormsModule, RouterLink],
+  templateUrl: './register.component.html',
+  styleUrl: './register.component.css',
 })
 export class RegisterComponent {
-   private fb = inject(FormBuilder);
-   private authService = inject(AuthService);
-   private router = inject(Router);
+  private fb = inject(FormBuilder);
+  private authService = inject(AuthService);
+  private router = inject(Router);
 
-   successMessage: string | null = null;
+  loading = signal(false);
+  errorMessage = signal<string | null>(null);
+  successMessage = signal<string | null>(null);
+  verificationUrl = signal<string | null>(null);
 
-   // Restored standard this.fb.group()
-   registerForm = this.fb.group({
-       name: ['', [Validators.required, Validators.minLength(2)]],
-       email: ['', [Validators.required, Validators.email]],
-       password: ['', [
-           Validators.required,
-           Validators.minLength(8),
-           Validators.pattern(/^(?=.*[A-Za-z])(?=.*\d)/)
-       ]],
-       confirmPassword: ['', Validators.required],
-       age: [null, [Validators.min(13), Validators.max(120)]]
-   });
+  registerForm = this.fb.nonNullable.group(
+    {
+      name: ['', [Validators.required, Validators.minLength(2)]],
+      email: ['', [Validators.required, Validators.email]],
+      password: ['', [Validators.required, Validators.minLength(8)]],
+      confirmPassword: ['', [Validators.required]],
+    },
+    { validators: this.passwordMatchValidator }
+  );
 
-   isLoading = this.authService.isLoading;
-   error = this.authService.error;
+  passwordMatchValidator(control: AbstractControl): ValidationErrors | null {
+    const password = control.get('password')?.value;
+    const confirmPassword = control.get('confirmPassword')?.value;
+    return password && confirmPassword && password !== confirmPassword
+      ? { passwordMismatch: true }
+      : null;
+  }
 
-   onSubmit(): void {
-       if (this.registerForm.invalid) {
-           this.registerForm.markAllAsTouched();
-           return;
-       }
+  onSubmit(): void {
+    if (this.registerForm.invalid) {
+      this.registerForm.markAllAsTouched();
+      return;
+    }
 
-       // Restored this.registerForm.value
-       const { name, email, password, confirmPassword, age } = this.registerForm.value;
+    this.loading.set(true);
+    this.errorMessage.set(null);
+    this.successMessage.set(null);
+    this.verificationUrl.set(null);
 
-       if (password !== confirmPassword) {
-           this.authService['errorSignal'].set('Passwords do not match');
-           return;
-       }
+    const { name, email, password } = this.registerForm.getRawValue();
 
-       // Option 1: Full key-value pairs with '!' instead of shorthand
-       this.authService.register({
-           name: name!,
-           email: email!,
-           password: password!,
-           age: age || undefined
-       }).subscribe({
-           next: (response) => {
-               this.successMessage = response.message;
-               this.registerForm.reset();
-           },
-           error: (error) => {
-               console.error('Registration failed:', error);
-           }
-       });
-   }
-
-   get f() {
-       return this.registerForm.controls;
-   }
+    this.authService.register({ name, email, password }).subscribe({
+      next: (res: any) => {
+        this.loading.set(false);
+        this.successMessage.set(
+          res?.message ||
+            'Registration successful (Admin role assigned)! Click the verification preview link below to activate your account.'
+        );
+        this.verificationUrl.set(
+          res?.data?.verificationUrl || res?.verificationUrl || null
+        );
+        this.registerForm.reset();
+      },
+      error: (err: any) => {
+        this.loading.set(false);
+        this.errorMessage.set(
+          err?.error?.message || err?.message || 'Registration failed'
+        );
+      },
+    });
+  }
 }
