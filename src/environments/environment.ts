@@ -1,5 +1,5 @@
 export const environment = {
-   production: false,
-   apiUrl: 'http://localhost:3000/api',
-   frontendUrl: 'http://localhost:4200',
+  production: true,
+  apiUrl: 'https://YOUR-RENDER-URL.onrender.com/api',
+  frontendUrl: 'https://firstdeploy-chi.vercel.app',
 };
