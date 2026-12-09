@@ -1,36 +1,36 @@
-<div class="dashboard">
-   <header class="dashboard-header">
-       <h1>Dashboard</h1>
-      
-       @if (currentUser(); as user) {
-           <div class="user-info">
-               <span>Welcome, {{ user.name }}!</span>
-               <button (click)="logout()" class="btn btn-secondary">
-                   Logout
-               </button>
-           </div>
-       }
-   </header>
+<div class="page-container">
+  <div class="card">
+    <h2>Welcome to Your Dashboard</h2>
+    <p>You are logged in as <strong>{{ authService.currentUser()?.email }}</strong></p>
+    <p>Role: <strong>{{ authService.currentUser()?.role || 'User' }}</strong></p>
+    @if (authService.currentUser()?.createdAt) {
+      <p class="muted">
+        Account created: {{ authService.currentUser()?.createdAt | date: 'medium' }}
+      </p>
+    }
 
+    <div class="action-row">
+      <a routerLink="/tasks" class="btn-primary">Open Tasks</a>
+      <button type="button" class="btn-secondary" (click)="verifySession()" [disabled]="verifying()">
+        {{ verifying() ? 'Verifying...' : 'Verify Session (/api/auth/me)' }}
+      </button>
+      @if (authService.isAdmin()) {
+        <a routerLink="/users" class="btn-secondary">Manage Users</a>
+      }
+    </div>
 
-   <main class="dashboard-content">
-       <div class="welcome-card">
-           <h2>Welcome to Your Dashboard</h2>
-           @if (currentUser(); as user) {
-               <p>You are logged in as <strong>{{ user.email }}</strong></p>
-               <p>Account created: {{ user.createdAt | date:'medium' }}</p>
-           }
-       </div>
+    @if (sessionMessage()) {
+      <div class="alert-success">{{ sessionMessage() }}</div>
+    }
+  </div>
 
-
-       <div class="info-card">
-           <h3>Your Authentication Status</h3>
-           <ul>
-               <li>✓ JWT Token stored securely</li>
-               <li>✓ Email verified</li>
-               <li>✓ Protected routes working</li>
-               <li>✓ Automatic token attachment</li>
-           </ul>
-       </div>
-   </main>
+  <div class="card">
+    <h3>Your Authentication Status</h3>
+    <ul class="status-list">
+      <li>✓ JWT Token stored in reactive Signal memory</li>
+      <li>✓ Email verified</li>
+      <li>✓ Protected routes enforced by Auth & Admin Guards</li>
+      <li>✓ Automatic Bearer token attachment via Interceptor</li>
+    </ul>
+  </div>
 </div>

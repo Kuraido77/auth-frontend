@@ -1,7 +1,7 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
 import { guestGuard } from './core/guards/guest.guard';
-
+import { adminGuard } from './core/guards/admin-guard'; // <-- Updated path
 
 export const routes: Routes = [
    {
@@ -47,6 +47,20 @@ export const routes: Routes = [
        loadComponent: () =>
            import('./features/dashboard/dashboard.component')
            .then(m => m.DashboardComponent)
+   },
+   {
+       path: 'tasks',
+       canActivate: [authGuard],
+       loadComponent: () =>
+           import('./features/tasks/tasks')
+           .then(m => m.Tasks) // <-- Updated path & class name
+   },
+   {
+       path: 'users',
+       canActivate: [authGuard, adminGuard],
+       loadComponent: () =>
+           import('./features/users/users')
+           .then(m => m.Users) // <-- Updated path & class name
    },
    {
        path: '',

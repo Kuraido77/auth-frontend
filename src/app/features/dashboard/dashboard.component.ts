@@ -1,24 +1,32 @@
-import { Component, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, inject, signal } from '@angular/core';
+import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 
-
 @Component({
-   selector: 'app-dashboard',
-   standalone: true,
-   imports: [CommonModule],
-   templateUrl: './dashboard.component.html'
+  selector: 'app-dashboard',
+  standalone: true,
+  imports: [DatePipe, RouterLink],
+  templateUrl: './dashboard.component.html',
+  styleUrl: './dashboard.component.css',
 })
 export class DashboardComponent {
-   private authService = inject(AuthService);
+  authService = inject(AuthService);
+  sessionMessage = signal<string | null>(null);
+  verifying = signal<boolean>(false);
 
-
-   currentUser = this.authService.currentUser;
-   isLoggedIn = this.authService.isLoggedIn;
-
-
-   logout(): void {
-       this.authService.logout();
-   }
+  verifySession(): void {
+    this.verifying.set(true);
+    this.sessionMessage.set(null);
+    this.authService.getCurrentUser().subscribe({
+      next: (user) => {
+        this.verifying.set(false);
+        this.sessionMessage.set(`Session verified for ${user.email} (${user.role || 'User'}).`);
+      },
+      error: () => {
+        this.verifying.set(false);
+        this.sessionMessage.set('Session verification failed.');
+      },
+    });
+  }
 }

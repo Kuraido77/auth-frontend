@@ -1,0 +1,155 @@
+<div class="page-container">
+  <div class="card">
+    <div class="header-row">
+      <div>
+        <h2>Directory &amp; Role Controls</h2>
+        <p class="subtitle">
+          {{ totalCount() }} total · {{ adminCount() }} Admin · {{ disabledCount() }} Disabled
+        </p>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn-primary" (click)="toggleForm()">
+          {{ showForm() ? 'Close Form' : 'Add User' }}
+        </button>
+        <button type="button" class="btn-secondary" (click)="loadUsers()">Refresh List</button>
+      </div>
+    </div>
+
+    @if (feedback()) {
+      <div class="alert-success">{{ feedback() }}</div>
+    }
+    @if (error()) {
+      <div class="alert-error">{{ error() }}</div>
+    }
+
+    @if (showForm()) {
+      <form [formGroup]="userForm" (ngSubmit)="submitUser()" class="sub-card">
+        <h3>Create New User</h3>
+        <p class="form-hint">New users added here are automatically verified and ready to sign in.</p>
+
+        <div class="form-grid-4">
+          <div class="field">
+            <label>Full Name</label>
+            <input type="text" formControlName="name" placeholder="Jane Doe" />
+          </div>
+          <div class="field">
+            <label>Email</label>
+            <input type="email" formControlName="email" placeholder="jane@example.com" />
+          </div>
+          <div class="field">
+            <label>Password</label>
+            <input type="password" formControlName="password" placeholder="Min 8 chars, letter + number" />
+          </div>
+          <div class="field">
+            <label>Role</label>
+            <select formControlName="role">
+              <option value="User">User</option>
+              <option value="Admin">Admin</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-grid-4 age-row">
+          <div class="field">
+            <label>Age (optional)</label>
+            <input type="number" formControlName="age" placeholder="24" />
+          </div>
+        </div>
+
+        <div class="form-buttons">
+          <button type="submit" class="btn-primary">Create User</button>
+          <button type="button" class="btn-secondary" (click)="toggleForm()">Cancel</button>
+        </div>
+      </form>
+    }
+
+    <div class="toolbar">
+      <input
+        type="text"
+        class="search-input"
+        placeholder="Search by name or email..."
+        [value]="searchQuery()"
+        (input)="onSearch($event)"
+      />
+
+      <div class="tab-group">
+        @for (tab of ['All', 'Admins', 'Users', 'Disabled']; track tab) {
+          <button
+            type="button"
+            [class.active]="activeTab() === tab"
+            (click)="activeTab.set($any(tab))"
+          >
+            {{ tab }}
+          </button>
+        }
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>User</th>
+            <th>Status</th>
+            <th>Role</th>
+            <th>Joined</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (user of filteredUsers(); track user.id) {
+            <tr>
+              <td>#{{ user.id }}</td>
+              <td>
+                <div class="user-name">
+                  <strong>{{ user.name }}</strong>
+                  @if (isCurrentUser(user)) {
+                    <span class="you-tag">(You)</span>
+                  }
+                </div>
+                <div class="user-email">{{ user.email }}</div>
+              </td>
+              <td>
+                <span>{{ user.isVerified !== false ? 'Verified' : 'Unverified' }} · </span>
+                <span [class.status-active]="user.isActive" [class.status-disabled]="!user.isActive">
+                  {{ user.isActive ? 'Active' : 'Disabled' }}
+                </span>
+              </td>
+              <td>
+                <select
+                  class="role-select"
+                  [value]="user.role || 'User'"
+                  [disabled]="isCurrentUser(user)"
+                  (change)="changeRole(user, $event)"
+                >
+                  <option value="Admin">Admin</option>
+                  <option value="User">User</option>
+                </select>
+              </td>
+              <td>{{ user.createdAt | date: 'mediumDate' }}</td>
+              <td>
+                @if (isCurrentUser(user) || user.role?.toLowerCase() === 'admin') {
+                  <span class="protected-label">Protected</span>
+                } @else {
+                  <button
+                    type="button"
+                    [class.btn-danger]="user.isActive"
+                    [class.btn-secondary]="!user.isActive"
+                    (click)="toggleStatus(user)"
+                  >
+                    {{ user.isActive ? 'Disable' : 'Enable' }}
+                  </button>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6" class="empty-row">No users match the current filter.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
