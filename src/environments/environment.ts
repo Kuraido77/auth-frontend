@@ -1,5 +1,5 @@
 export const environment = {
   production: true,
-  apiUrl: 'https://YOUR-RENDER-URL.onrender.com/api',
+  apiUrl: 'https://professional-boilerplate-nm5b.onrender.com/api',
   frontendUrl: 'https://firstdeploy-chi.vercel.app',
 };
