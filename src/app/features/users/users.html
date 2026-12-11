@@ -11,7 +11,14 @@
         <button type="button" class="btn-primary" (click)="toggleForm()">
           {{ showForm() ? 'Close Form' : 'Add User' }}
         </button>
-        <button type="button" class="btn-secondary" (click)="loadUsers()">Refresh List</button>
+        <button
+          type="button"
+          class="btn-secondary"
+          (click)="loadUsers()"
+          [disabled]="loading()"
+        >
+          {{ loading() ? 'Refreshing...' : 'Refresh List' }}
+        </button>
       </div>
     </div>
 
@@ -53,6 +60,15 @@
           <div class="field">
             <label>Age (optional)</label>
             <input type="number" formControlName="age" placeholder="24" />
+          </div>
+          <div class="field">
+            <label>Gender (optional)</label>
+            <select formControlName="gender">
+              <option value="">Select gender</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Other">Other</option>
+            </select>
           </div>
         </div>
 

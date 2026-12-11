@@ -31,6 +31,7 @@ export class Users implements OnInit {
     password: ['', [Validators.required, Validators.minLength(8)]],
     role: ['User', [Validators.required]],
     age: [null as number | null],
+    gender: [''],
   });
 
   totalCount = computed(() => this.users().length);
@@ -61,13 +62,16 @@ export class Users implements OnInit {
 
   loadUsers(): void {
     this.loading.set(true);
+    this.error.set(null);
+    this.feedback.set(null);
+
     this.userAdmin.getUsers().subscribe({
       next: (list) => {
-        this.users.set(list);
+        this.users.set([...list]);
         this.loading.set(false);
       },
       error: (err) => {
-        this.error.set(err.error?.error?.message || 'Failed to load users.');
+        this.error.set(err.error?.error?.message || err.message || 'Failed to load users.');
         this.loading.set(false);
       },
     });
@@ -89,49 +93,64 @@ export class Users implements OnInit {
     }
 
     const raw = this.userForm.getRawValue();
-    this.userAdmin
-      .createUser({
-        name: raw.name,
-        email: raw.email,
-        password: raw.password,
-        role: raw.role,
-        age: raw.age ? Number(raw.age) : null,
-      })
-      .subscribe({
-        next: () => {
-          this.feedback.set('User created successfully.');
-          this.userForm.reset({ name: '', email: '', password: '', role: 'User', age: null });
-          this.showForm.set(false);
-          this.loadUsers();
-        },
-        error: (err) => {
-          this.error.set(err.error?.error?.message || 'Could not create user.');
-        },
-      });
+    const payload: any = {
+      name: raw.name,
+      email: raw.email,
+      password: raw.password,
+      role: raw.role,
+      age: raw.age ? Number(raw.age) : null,
+    };
+
+    if (raw.gender) {
+      payload.gender = raw.gender;
+    }
+
+    this.userAdmin.createUser(payload).subscribe({
+      next: () => {
+        this.feedback.set('User created successfully.');
+        this.userForm.reset({
+          name: '',
+          email: '',
+          password: '',
+          role: 'User',
+          age: null,
+          gender: '',
+        });
+        this.showForm.set(false);
+        this.loadUsers();
+      },
+      error: (err) => {
+        this.error.set(err.error?.error?.message || err.message || 'Could not create user.');
+      },
+    });
   }
 
   changeRole(user: User, event: Event): void {
     const newRole = (event.target as HTMLSelectElement).value;
+    this.error.set(null);
     this.userAdmin.updateUserRole(user.id, newRole).subscribe({
       next: () => {
         this.feedback.set(`Updated ${user.name}'s role to ${newRole}.`);
         this.loadUsers();
       },
       error: (err) => {
-        this.error.set(err.error?.error?.message || 'Failed to update role.');
+        this.error.set(err.error?.error?.message || err.message || 'Failed to update role.');
       },
     });
   }
 
   toggleStatus(user: User): void {
     const nextState = !user.isActive;
+    this.error.set(null);
     this.userAdmin.toggleUserStatus(user.id, nextState).subscribe({
       next: () => {
         this.feedback.set(`${user.name} is now ${nextState ? 'Active' : 'Disabled'}.`);
         this.loadUsers();
       },
       error: (err) => {
-        this.error.set(err.error?.error?.message || 'Failed to update account status.');
+        this.error.set(
+          err.error?.error?.message || err.message || 'Failed to update account status.'
+        );
       },
     });
   }

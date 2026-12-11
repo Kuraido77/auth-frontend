@@ -27,6 +27,12 @@ export interface RegisterRequest {
   age?: number;
 }
 
+export interface RegisterResponse {
+  message: string;
+  userId?: number;
+  verificationUrl?: string | null;
+}
+
 export interface AuthResponse {
   token: string;
   user: User;
@@ -35,6 +41,7 @@ export interface AuthResponse {
 export interface ApiResponse<T> {
   success: boolean;
   message?: string;
+  verificationUrl?: string | null;
   data?: T;
   error?: {
     code: string;
@@ -78,7 +85,9 @@ export class AuthService {
           },
           error: (error) => {
             this.loadingSignal.set(false);
-            this.errorSignal.set(error.error?.error?.message || 'Login failed');
+            this.errorSignal.set(
+              error.error?.error?.message || error.error?.message || error.message || 'Login failed'
+            );
           },
         }),
         map((response) => {
@@ -88,12 +97,12 @@ export class AuthService {
       );
   }
 
-  register(data: RegisterRequest): Observable<{ message: string }> {
+  register(data: RegisterRequest): Observable<RegisterResponse> {
     this.loadingSignal.set(true);
     this.errorSignal.set(null);
 
     return this.http
-      .post<ApiResponse<{ message: string; userId: number }>>(
+      .post<ApiResponse<{ message?: string; userId?: number; verificationUrl?: string | null }>>(
         `${this.apiUrl}/auth/register`,
         data
       )
@@ -101,12 +110,24 @@ export class AuthService {
         tap({
           error: (error) => {
             this.loadingSignal.set(false);
-            this.errorSignal.set(error.error?.error?.message || 'Registration failed');
+            this.errorSignal.set(
+              error.error?.error?.message || error.error?.message || error.message || 'Registration failed'
+            );
           },
         }),
-        map((response) => {
+        map((response: any) => {
           this.loadingSignal.set(false);
-          return { message: response.data?.message || 'Registration successful' };
+          return {
+            message:
+              response?.data?.message ||
+              response?.message ||
+              'Registration successful',
+            userId: response?.data?.userId ?? response?.userId,
+            verificationUrl:
+              response?.data?.verificationUrl ||
+              response?.verificationUrl ||
+              null,
+          };
         })
       );
   }
