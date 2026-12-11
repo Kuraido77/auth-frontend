@@ -3,6 +3,7 @@
     <h2>Welcome to Your Dashboard</h2>
     <p>You are logged in as <strong>{{ authService.currentUser()?.email }}</strong></p>
     <p>Role: <strong>{{ authService.currentUser()?.role || 'User' }}</strong></p>
+    <p>Gender: <strong>{{ $any(authService.currentUser())?.gender || 'Not specified' }}</strong></p>
     @if (authService.currentUser()?.createdAt) {
       <p class="muted">
         Account created: {{ authService.currentUser()?.createdAt | date: 'medium' }}
